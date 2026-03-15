@@ -2,14 +2,9 @@
 //  MoviePosterCardView.swift
 //  MovieScore
 //
-//  Individual movie poster card used in horizontal category rows
-//
 
 import SwiftUI
 
-/// Movie poster card for category rows
-/// Displays: Movie poster image, title below poster, TMDb rating, and favorite button
-/// Fixed aspect ratio (2:3) ensures consistent size across all categories
 struct MoviePosterCardView: View {
     let movie: Movie
     let movieService: MovieService
@@ -18,25 +13,22 @@ struct MoviePosterCardView: View {
     @State private var isFavorite: Bool = false
     
     var body: some View {
-        // VStack: Poster on top, title below with spacing, rating at bottom
-        // Alignment: .leading ensures title aligns with poster's left edge
+        
         VStack(alignment: .leading, spacing: 0) {
             posterImage
             
-            // Vertical spacing between poster and title (6 points)
+            
             Spacer()
                 .frame(height: 6)
             
-            // Title below poster, left-aligned with poster's leading edge
             movieTitle
             
-            // Small spacing before rating
             Spacer()
                 .frame(height: 4)
             
             movieRating
         }
-        // Fixed width ensures consistent card size and prevents cutoff
+        
         .frame(width: 120, alignment: .leading)
         .onAppear {
             isFavorite = favoritesStorage.isFavorite(movieId: movie.id)
@@ -46,9 +38,6 @@ struct MoviePosterCardView: View {
         }
     }
     
-    // MARK: - Poster Image
-    // Fixed dimensions: 120x180 maintains 2:3 aspect ratio (standard poster ratio)
-    // Includes heart button overlay in top-right corner
     private var posterImage: some View {
         let posterURLString = movieService.getPosterURL(posterPath: movie.posterPath)
         let posterURL = URL(string: posterURLString)
@@ -62,14 +51,14 @@ struct MoviePosterCardView: View {
             .cornerRadius(8)
             .clipped()
             
-            // Heart button overlay in top-right corner
+           
             favoriteButton
                 .padding(6)
         }
         .frame(width: 120, height: 180)
     }
     
-    // MARK: - Poster Image Content
+   
     @ViewBuilder
     private func posterImageContent(phase: AsyncImagePhase) -> some View {
         switch phase {
@@ -94,7 +83,7 @@ struct MoviePosterCardView: View {
             .frame(width: 120, height: 180)
     }
     
-    // MARK: - Failure Poster State
+   
     private var failurePosterState: some View {
         Rectangle()
             .fill(Color.gray.opacity(0.3))
@@ -105,9 +94,7 @@ struct MoviePosterCardView: View {
             .frame(width: 120, height: 180)
     }
     
-    // MARK: - Movie Title
-    // Title is below the poster, left-aligned with poster's leading edge
-    // Fully visible and readable, no cutting off
+    
     private var movieTitle: some View {
         Text(movie.title)
             .font(.caption)

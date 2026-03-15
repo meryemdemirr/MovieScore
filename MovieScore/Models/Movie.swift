@@ -7,8 +7,6 @@
 
 import Foundation
 
-/// Movie model representing a movie from TMDb API
-/// Contains only the essential fields needed for API integration
 struct Movie: Codable, Identifiable {
     let id: Int
     let title: String
@@ -25,7 +23,7 @@ struct Movie: Codable, Identifiable {
     }
 }
 
-/// Response wrapper for TMDb API movie list
+
 struct MovieResponse: Codable {
     let results: [Movie]
 }

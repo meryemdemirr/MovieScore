@@ -2,109 +2,163 @@
 //  FeaturedMovieView.swift
 //  MovieScore
 //
-//  Featured movie hero section displayed at the top of the home screen
-//
 
 import SwiftUI
 
-/// Featured movie view with large backdrop image and title overlay
-/// Displays the most popular movie at the top of the screen
+
 struct FeaturedMovieView: View {
     let movie: Movie
     let movieService: MovieService
     
+    @EnvironmentObject var favoritesStorage: FavoritesStorage
+    @State private var isFavorite: Bool = false
+    
     var body: some View {
         NavigationLink(destination: MovieDetailView(movie: movie, movieService: movieService)) {
-            ZStack(alignment: .bottomLeading) {
+            ZStack {
+                // Wide horizontal backdrop image
                 backdropImage
+                
+                // Gradient overlay for text readability
                 gradientOverlay
-                movieInfoOverlay
+                
+                // Title overlay on bottom-left
+                VStack {
+                    Spacer()
+                    HStack {
+                        titleOverlay
+                        Spacer()
+                    }
+                }
+                
+                // Heart button overlay in top-right corner
+                VStack {
+                    HStack {
+                        Spacer()
+                        favoriteButton
+                            .padding(16)
+                    }
+                    Spacer()
+                }
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: 200) // Landscape-style height
+            .cornerRadius(12)
+            .clipped()
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .onAppear {
+            isFavorite = favoritesStorage.isFavorite(movieId: movie.id)
+        }
+        .onChange(of: favoritesStorage.favoriteMovieIds) { _ in
+            isFavorite = favoritesStorage.isFavorite(movieId: movie.id)
+        }
     }
-    
-    // MARK: - Backdrop Image
+
     private var backdropImage: some View {
-        let pathToUse: String = movie.backdropPath ?? movie.posterPath
-        let backdropURLString = movieService.getBackdropURL(backdropPath: pathToUse)
+        let backdropURLString: String
+        if let backdropPath = movie.backdropPath {
+            backdropURLString = movieService.getBackdropURL(backdropPath: backdropPath)
+        } else {
+            // Fallback to poster if no backdrop available
+            backdropURLString = movieService.getPosterURL(posterPath: movie.posterPath)
+        }
         let backdropURL = URL(string: backdropURLString)
         
         return AsyncImage(url: backdropURL) { phase in
             backdropImageContent(phase: phase)
         }
-        .frame(height: 500)
+        .frame(maxWidth: .infinity)
+        .frame(height: 200)
         .clipped()
     }
     
-    // MARK: - Backdrop Image Content
+
     @ViewBuilder
     private func backdropImageContent(phase: AsyncImagePhase) -> some View {
         switch phase {
         case .empty:
-            Rectangle()
-                .fill(Color.gray.opacity(0.3))
-                .overlay(ProgressView().tint(.white))
+            emptyBackdropState
         case .success(let image):
             image
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         case .failure:
-            Rectangle()
-                .fill(Color.gray.opacity(0.3))
-                .overlay(
-                    Image(systemName: "photo")
-                        .foregroundColor(.white)
-                        .font(.system(size: 50))
-                )
+            failureBackdropState
         @unknown default:
             EmptyView()
         }
     }
     
-    // MARK: - Gradient Overlay
+    
+    private var emptyBackdropState: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.3))
+            .overlay(ProgressView().tint(.white))
+            .frame(maxWidth: .infinity)
+            .frame(height: 200)
+    }
+    
+   
+    private var failureBackdropState: some View {
+        Rectangle()
+            .fill(Color.gray.opacity(0.3))
+            .overlay(
+                Image(systemName: "photo")
+                    .foregroundColor(.white)
+                    .font(.system(size: 40))
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: 200)
+    }
+    
+  
     private var gradientOverlay: some View {
         LinearGradient(
-            gradient: Gradient(colors: [Color.clear, Color.black.opacity(0.8)]),
-            startPoint: .top,
-            endPoint: .bottom
+            gradient: Gradient(colors: [
+                Color.black.opacity(0.7),  // Stronger at bottom for text
+                Color.black.opacity(0.3),  // Medium in middle
+                Color.clear                // Transparent at top
+            ]),
+            startPoint: .bottom,
+            endPoint: .top
         )
-        .frame(height: 500)
+        .frame(height: 200)
     }
     
-    // MARK: - Movie Info Overlay
-    private var movieInfoOverlay: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            movieTitle
-            movieRating
-            movieOverview
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    private var movieTitle: some View {
+   
+    private var titleOverlay: some View {
         Text(movie.title)
-            .font(.system(size: 32, weight: .bold))
+            .font(.system(size: 24, weight: .bold))
             .foregroundColor(.white)
             .lineLimit(2)
+            .multilineTextAlignment(.leading)
+            .shadow(color: .black.opacity(0.8), radius: 4, x: 0, y: 2)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
     
-    private var movieRating: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "star.fill")
-                .foregroundColor(.yellow)
-            Text(String(format: "%.1f", movie.voteAverage))
-                .foregroundColor(.white)
-                .font(.headline)
+    
+    private var favoriteButton: some View {
+        Button(action: {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                favoritesStorage.toggleFavorite(movie: movie)
+                isFavorite = favoritesStorage.isFavorite(movieId: movie.id)
+            }
+        }) {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .foregroundColor(isFavorite ? .red : .white)
+                .font(.system(size: 18, weight: .semibold))
+                .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
+                .padding(8)
+                .background(
+                    Circle()
+                        .fill(Color.black.opacity(0.4))
+                )
         }
-    }
-    
-    private var movieOverview: some View {
-        Text(movie.overview)
-            .font(.subheadline)
-            .foregroundColor(.white.opacity(0.9))
-            .lineLimit(3)
+        .buttonStyle(.plain)
     }
 }
 
@@ -120,4 +174,6 @@ struct FeaturedMovieView: View {
         ),
         movieService: MovieService()
     )
+    .environmentObject(FavoritesStorage())
+    .background(Color.black)
 }

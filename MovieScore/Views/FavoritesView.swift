@@ -2,13 +2,9 @@
 //  FavoritesView.swift
 //  MovieScore
 //
-//  Favorites tab showing all user's favorited movies
-//
 
 import SwiftUI
 
-/// Favorites view displaying all favorited movies in a vertical list
-/// Shows placeholder message if no movies are favorited
 struct FavoritesView: View {
     @EnvironmentObject var favoritesStorage: FavoritesStorage
     @StateObject private var movieService = MovieService()
@@ -16,7 +12,7 @@ struct FavoritesView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                // Dark background for Netflix-style look
+                
                 Color.black.ignoresSafeArea()
                 
                 if favoritesStorage.favoriteMovies.isEmpty {
@@ -31,8 +27,7 @@ struct FavoritesView: View {
         }
     }
     
-    // MARK: - Favorites List
-    // Vertical ScrollView showing all favorited movies
+   
     private var favoritesList: some View {
         ScrollView {
             LazyVStack(spacing: 16) {
@@ -48,8 +43,7 @@ struct FavoritesView: View {
         }
     }
     
-    // MARK: - Empty State View
-    // Shown when no movies are favorited
+    
     private var emptyStateView: some View {
         VStack(spacing: 16) {
             Image(systemName: "heart")
@@ -71,8 +65,7 @@ struct FavoritesView: View {
     }
 }
 
-// MARK: - Favorite Movie Row
-// Individual row item for favorited movies in the list
+
 struct FavoriteMovieRow: View {
     let movie: Movie
     let movieService: MovieService

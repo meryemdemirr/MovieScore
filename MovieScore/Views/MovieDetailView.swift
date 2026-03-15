@@ -7,9 +7,6 @@
 
 import SwiftUI
 
-/// Detail view showing full movie information
-/// Displays: poster, title, overview, vote_average
-/// Optional: favorite functionality with local storage
 struct MovieDetailView: View {
     let movie: Movie
     let movieService: MovieService
