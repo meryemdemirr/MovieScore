@@ -10,7 +10,7 @@ import Foundation
 
 class MovieService: ObservableObject {
     // TMDb API configuration
-    private let apiKey = "71d40113208a23f015fd42a9470d4f12"
+    private let apiKey = Configuration.tmdbAPIKey
     private let baseURL = "https://api.themoviedb.org/3"
     private let imageBaseURL = "https://image.tmdb.org/t/p/w500"
     private let backdropBaseURL = "https://image.tmdb.org/t/p/w1280"
